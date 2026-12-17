@@ -6,6 +6,8 @@ const routes = require('./routes');
 const spec = require('./openapi');
 
 const app = express();
+// за прокси хостинга IP клиента берётся из X-Forwarded-For (нужно для 429)
+app.set('trust proxy', Number(process.env.TRUST_PROXY) || 0);
 app.use('/docs', swaggerUi.serve, swaggerUi.setup(spec));
 
 const api = express.Router();

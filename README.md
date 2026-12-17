@@ -18,3 +18,10 @@ npm start
 - Обновить openapi.yaml: `npm run docs`
 
 Администратор: `admin@sportrent.example` / `User12345!`, X-User-Id `00000000-0000-4000-8000-000000000001`.
+
+## Docker (лабораторная №5)
+
+```bash
+docker compose up --build -d     # запуск приложения и БД
+docker compose down -v           # остановка и удаление данных
+```
