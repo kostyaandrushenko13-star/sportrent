@@ -1,0 +1,4535 @@
+"openapi": "3.0.3"
+"info":
+  "title": "SportRent API"
+  "version": "1.0.0"
+  "description": "Прокат спортивного инвентаря"
+"servers":
+  -
+    "url": "/api/v1"
+"paths":
+  "/auth/register":
+    "post":
+      "summary": "Регистрация"
+      "description": "Доступ: гость"
+      "tags":
+        - "auth"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "type": "object"
+              "properties":
+                "email":
+                  "type": "string"
+                  "description": "Email, приводится к нижнему регистру"
+                  "format": "email"
+                  "maxLength": 320
+                "password":
+                  "type": "string"
+                  "description": "Пароль: буква и цифра"
+                  "minLength": 8
+                  "maxLength": 128
+                "fullName":
+                  "type": "string"
+                  "description": "ФИО"
+                  "minLength": 1
+                  "maxLength": 200
+              "required":
+                - "email"
+                - "password"
+                - "fullName"
+      "responses":
+        "201":
+          "description": "Успешно"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data":
+                    "type": "object"
+                    "properties":
+                      "accountId":
+                        "type": "string"
+                        "description": "Идентификатор новой учётной записи"
+                        "format": "uuid"
+                      "email":
+                        "type": "string"
+                        "description": "Email"
+        "400":
+          "description": "VALIDATION_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "VALIDATION_ERROR":
+                  "value":
+                    "error":
+                      "code": "VALIDATION_ERROR"
+                      "message": "Переданные данные не прошли проверку"
+                      "details": []
+        "403":
+          "description": "ALREADY_AUTHENTICATED"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "ALREADY_AUTHENTICATED":
+                  "value":
+                    "error":
+                      "code": "ALREADY_AUTHENTICATED"
+                      "message": "Вход уже выполнен"
+                      "details": []
+        "409":
+          "description": "EMAIL_ALREADY_EXISTS"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "EMAIL_ALREADY_EXISTS":
+                  "value":
+                    "error":
+                      "code": "EMAIL_ALREADY_EXISTS"
+                      "message": "Email уже зарегистрирован"
+                      "details": []
+        "429":
+          "description": "TOO_MANY_REQUESTS"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "TOO_MANY_REQUESTS":
+                  "value":
+                    "error":
+                      "code": "TOO_MANY_REQUESTS"
+                      "message": "Слишком много запросов"
+                      "details": []
+        "500":
+          "description": "INTERNAL_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "INTERNAL_ERROR":
+                  "value":
+                    "error":
+                      "code": "INTERNAL_ERROR"
+                      "message": "Внутренняя ошибка сервера"
+                      "details": []
+  "/auth/confirm-email":
+    "post":
+      "summary": "Подтверждение email"
+      "description": "Доступ: гость"
+      "tags":
+        - "auth"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "type": "object"
+              "properties":
+                "email":
+                  "type": "string"
+                  "description": "Email, приводится к нижнему регистру"
+                  "format": "email"
+                  "maxLength": 320
+              "required":
+                - "email"
+      "responses":
+        "200":
+          "description": "Успешно"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data":
+                    "type": "object"
+                    "properties":
+                      "emailConfirmed":
+                        "type": "boolean"
+                        "description": "true после подтверждения"
+        "400":
+          "description": "VALIDATION_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "VALIDATION_ERROR":
+                  "value":
+                    "error":
+                      "code": "VALIDATION_ERROR"
+                      "message": "Переданные данные не прошли проверку"
+                      "details": []
+        "403":
+          "description": "ALREADY_AUTHENTICATED"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "ALREADY_AUTHENTICATED":
+                  "value":
+                    "error":
+                      "code": "ALREADY_AUTHENTICATED"
+                      "message": "Вход уже выполнен"
+                      "details": []
+        "404":
+          "description": "ACCOUNT_NOT_FOUND"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "ACCOUNT_NOT_FOUND":
+                  "value":
+                    "error":
+                      "code": "ACCOUNT_NOT_FOUND"
+                      "message": "Учётная запись не найдена"
+                      "details": []
+        "409":
+          "description": "EMAIL_ALREADY_CONFIRMED"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "EMAIL_ALREADY_CONFIRMED":
+                  "value":
+                    "error":
+                      "code": "EMAIL_ALREADY_CONFIRMED"
+                      "message": "Email уже подтверждён"
+                      "details": []
+        "429":
+          "description": "TOO_MANY_REQUESTS"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "TOO_MANY_REQUESTS":
+                  "value":
+                    "error":
+                      "code": "TOO_MANY_REQUESTS"
+                      "message": "Слишком много запросов"
+                      "details": []
+        "500":
+          "description": "INTERNAL_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "INTERNAL_ERROR":
+                  "value":
+                    "error":
+                      "code": "INTERNAL_ERROR"
+                      "message": "Внутренняя ошибка сервера"
+                      "details": []
+  "/auth/login":
+    "post":
+      "summary": "Авторизация"
+      "description": "Доступ: гость"
+      "tags":
+        - "auth"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "type": "object"
+              "properties":
+                "email":
+                  "type": "string"
+                  "description": "Email, приводится к нижнему регистру"
+                  "format": "email"
+                  "maxLength": 320
+                "password":
+                  "type": "string"
+                  "description": "Пароль"
+                  "maxLength": 128
+              "required":
+                - "email"
+                - "password"
+      "responses":
+        "200":
+          "description": "Успешно"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data":
+                    "type": "object"
+                    "properties":
+                      "id":
+                        "type": "string"
+                        "description": "Значение для X-User-Id"
+                        "format": "uuid"
+                      "email":
+                        "type": "string"
+                        "description": "Email"
+                      "fullName":
+                        "type": "string"
+                        "description": "ФИО"
+                      "role":
+                        "type": "string"
+                        "description": "USER, OPERATOR или ADMIN"
+        "400":
+          "description": "VALIDATION_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "VALIDATION_ERROR":
+                  "value":
+                    "error":
+                      "code": "VALIDATION_ERROR"
+                      "message": "Переданные данные не прошли проверку"
+                      "details": []
+        "401":
+          "description": "INVALID_CREDENTIALS"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "INVALID_CREDENTIALS":
+                  "value":
+                    "error":
+                      "code": "INVALID_CREDENTIALS"
+                      "message": "Неверная пара email и пароль"
+                      "details": []
+        "403":
+          "description": "EMAIL_NOT_CONFIRMED, ACCOUNT_BLOCKED, ALREADY_AUTHENTICATED"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "EMAIL_NOT_CONFIRMED":
+                  "value":
+                    "error":
+                      "code": "EMAIL_NOT_CONFIRMED"
+                      "message": "Email не подтверждён"
+                      "details": []
+                "ACCOUNT_BLOCKED":
+                  "value":
+                    "error":
+                      "code": "ACCOUNT_BLOCKED"
+                      "message": "Учётная запись заблокирована"
+                      "details": []
+                "ALREADY_AUTHENTICATED":
+                  "value":
+                    "error":
+                      "code": "ALREADY_AUTHENTICATED"
+                      "message": "Вход уже выполнен"
+                      "details": []
+        "429":
+          "description": "TOO_MANY_REQUESTS"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "TOO_MANY_REQUESTS":
+                  "value":
+                    "error":
+                      "code": "TOO_MANY_REQUESTS"
+                      "message": "Слишком много запросов"
+                      "details": []
+        "500":
+          "description": "INTERNAL_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "INTERNAL_ERROR":
+                  "value":
+                    "error":
+                      "code": "INTERNAL_ERROR"
+                      "message": "Внутренняя ошибка сервера"
+                      "details": []
+  "/auth/password-reset":
+    "post":
+      "summary": "Восстановление пароля"
+      "description": "Доступ: гость"
+      "tags":
+        - "auth"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "type": "object"
+              "properties":
+                "email":
+                  "type": "string"
+                  "description": "Email, приводится к нижнему регистру"
+                  "format": "email"
+                  "maxLength": 320
+                "newPassword":
+                  "type": "string"
+                  "description": "Новый пароль"
+                  "minLength": 8
+                  "maxLength": 128
+              "required":
+                - "email"
+                - "newPassword"
+      "responses":
+        "200":
+          "description": "Успешно"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data":
+                    "type": "object"
+                    "properties":
+                      "passwordChanged":
+                        "type": "boolean"
+                        "description": "true"
+        "400":
+          "description": "VALIDATION_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "VALIDATION_ERROR":
+                  "value":
+                    "error":
+                      "code": "VALIDATION_ERROR"
+                      "message": "Переданные данные не прошли проверку"
+                      "details": []
+        "403":
+          "description": "EMAIL_NOT_CONFIRMED, ALREADY_AUTHENTICATED"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "EMAIL_NOT_CONFIRMED":
+                  "value":
+                    "error":
+                      "code": "EMAIL_NOT_CONFIRMED"
+                      "message": "Email не подтверждён"
+                      "details": []
+                "ALREADY_AUTHENTICATED":
+                  "value":
+                    "error":
+                      "code": "ALREADY_AUTHENTICATED"
+                      "message": "Вход уже выполнен"
+                      "details": []
+        "404":
+          "description": "ACCOUNT_NOT_FOUND"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "ACCOUNT_NOT_FOUND":
+                  "value":
+                    "error":
+                      "code": "ACCOUNT_NOT_FOUND"
+                      "message": "Учётная запись не найдена"
+                      "details": []
+        "429":
+          "description": "TOO_MANY_REQUESTS"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "TOO_MANY_REQUESTS":
+                  "value":
+                    "error":
+                      "code": "TOO_MANY_REQUESTS"
+                      "message": "Слишком много запросов"
+                      "details": []
+        "500":
+          "description": "INTERNAL_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "INTERNAL_ERROR":
+                  "value":
+                    "error":
+                      "code": "INTERNAL_ERROR"
+                      "message": "Внутренняя ошибка сервера"
+                      "details": []
+  "/auth/logout":
+    "post":
+      "summary": "Выход"
+      "description": "Доступ: вошедшие пользователи"
+      "tags":
+        - "auth"
+      "parameters":
+        -
+          "name": "X-User-Id"
+          "in": "header"
+          "required": true
+          "description": "UUID вошедшей учётной записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "responses":
+        "200":
+          "description": "Успешно"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data":
+                    "type": "object"
+                    "properties":
+                      "loggedOut":
+                        "type": "boolean"
+                        "description": "true"
+        "401":
+          "description": "UNAUTHORIZED"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "UNAUTHORIZED":
+                  "value":
+                    "error":
+                      "code": "UNAUTHORIZED"
+                      "message": "Требуется вход в систему"
+                      "details": []
+        "403":
+          "description": "ACCOUNT_BLOCKED"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "ACCOUNT_BLOCKED":
+                  "value":
+                    "error":
+                      "code": "ACCOUNT_BLOCKED"
+                      "message": "Учётная запись заблокирована"
+                      "details": []
+        "429":
+          "description": "TOO_MANY_REQUESTS"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "TOO_MANY_REQUESTS":
+                  "value":
+                    "error":
+                      "code": "TOO_MANY_REQUESTS"
+                      "message": "Слишком много запросов"
+                      "details": []
+        "500":
+          "description": "INTERNAL_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "INTERNAL_ERROR":
+                  "value":
+                    "error":
+                      "code": "INTERNAL_ERROR"
+                      "message": "Внутренняя ошибка сервера"
+                      "details": []
+  "/account":
+    "get":
+      "summary": "Своя учётная запись"
+      "description": "Доступ: вошедшие пользователи"
+      "tags":
+        - "account"
+      "parameters":
+        -
+          "name": "X-User-Id"
+          "in": "header"
+          "required": true
+          "description": "UUID вошедшей учётной записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "responses":
+        "200":
+          "description": "Успешно"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data":
+                    "type": "object"
+                    "properties":
+                      "id":
+                        "type": "string"
+                        "description": "Идентификатор"
+                        "format": "uuid"
+                      "email":
+                        "type": "string"
+                        "description": "Email"
+                      "fullName":
+                        "type": "string"
+                        "description": "ФИО"
+                      "role":
+                        "type": "string"
+                        "description": "Роль"
+                      "emailConfirmed":
+                        "type": "boolean"
+                        "description": "Email подтверждён"
+        "401":
+          "description": "UNAUTHORIZED"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "UNAUTHORIZED":
+                  "value":
+                    "error":
+                      "code": "UNAUTHORIZED"
+                      "message": "Требуется вход в систему"
+                      "details": []
+        "403":
+          "description": "ACCOUNT_BLOCKED"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "ACCOUNT_BLOCKED":
+                  "value":
+                    "error":
+                      "code": "ACCOUNT_BLOCKED"
+                      "message": "Учётная запись заблокирована"
+                      "details": []
+        "429":
+          "description": "TOO_MANY_REQUESTS"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "TOO_MANY_REQUESTS":
+                  "value":
+                    "error":
+                      "code": "TOO_MANY_REQUESTS"
+                      "message": "Слишком много запросов"
+                      "details": []
+        "500":
+          "description": "INTERNAL_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "INTERNAL_ERROR":
+                  "value":
+                    "error":
+                      "code": "INTERNAL_ERROR"
+                      "message": "Внутренняя ошибка сервера"
+                      "details": []
+  "/inventory":
+    "get":
+      "summary": "Каталог инвентаря"
+      "description": "Доступ: все"
+      "tags":
+        - "inventory"
+      "parameters":
+        -
+          "name": "X-User-Id"
+          "in": "header"
+          "required": false
+          "description": "UUID вошедшей учётной записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+        -
+          "name": "category"
+          "in": "query"
+          "required": false
+          "description": "Код категории"
+          "schema":
+            "type": "string"
+            "enum":
+              - "BIKES"
+              - "SKIS"
+              - "BALLS"
+        -
+          "name": "status"
+          "in": "query"
+          "required": false
+          "description": "Статус"
+          "schema":
+            "type": "string"
+            "enum":
+              - "AVAILABLE"
+              - "RESERVED"
+              - "RENTED"
+              - "MAINTENANCE"
+              - "WRITTEN_OFF"
+        -
+          "name": "characteristics"
+          "in": "query"
+          "required": false
+          "description": "Подстрока в характеристиках"
+          "schema":
+            "type": "string"
+            "maxLength": 200
+        -
+          "name": "search"
+          "in": "query"
+          "required": false
+          "description": "Поисковая строка"
+          "schema":
+            "type": "string"
+            "maxLength": 100
+        -
+          "name": "limit"
+          "in": "query"
+          "required": false
+          "description": "Размер страницы, по умолчанию 50"
+          "schema":
+            "type": "integer"
+            "minimum": 1
+            "maximum": 200
+        -
+          "name": "offset"
+          "in": "query"
+          "required": false
+          "description": "Смещение, по умолчанию 0"
+          "schema":
+            "type": "integer"
+            "minimum": 0
+      "responses":
+        "200":
+          "description": "Успешно"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data":
+                    "type": "array"
+                    "items":
+                      "type": "object"
+                      "properties":
+                        "id":
+                          "type": "string"
+                          "description": "Идентификатор"
+                          "format": "uuid"
+                        "inventoryNumber":
+                          "type": "string"
+                          "description": "Инвентарный номер"
+                        "name":
+                          "type": "string"
+                          "description": "Название"
+                        "category":
+                          "type": "string"
+                          "description": "Категория"
+                        "description":
+                          "type": "string"
+                          "description": "Описание"
+                        "characteristics":
+                          "type": "string"
+                          "description": "Характеристики"
+                        "condition":
+                          "type": "string"
+                          "description": "Техническое состояние"
+                        "dailyRate":
+                          "type": "number"
+                          "description": "Тариф за сутки"
+                        "status":
+                          "type": "string"
+                          "description": "Статус"
+                        "createdAt":
+                          "type": "string"
+                          "description": "Создано"
+                          "format": "date-time"
+                        "updatedAt":
+                          "type": "string"
+                          "description": "Изменено"
+                          "format": "date-time"
+        "400":
+          "description": "VALIDATION_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "VALIDATION_ERROR":
+                  "value":
+                    "error":
+                      "code": "VALIDATION_ERROR"
+                      "message": "Переданные данные не прошли проверку"
+                      "details": []
+        "429":
+          "description": "TOO_MANY_REQUESTS"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "TOO_MANY_REQUESTS":
+                  "value":
+                    "error":
+                      "code": "TOO_MANY_REQUESTS"
+                      "message": "Слишком много запросов"
+                      "details": []
+        "500":
+          "description": "INTERNAL_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "INTERNAL_ERROR":
+                  "value":
+                    "error":
+                      "code": "INTERNAL_ERROR"
+                      "message": "Внутренняя ошибка сервера"
+                      "details": []
+    "post":
+      "summary": "Добавление инвентаря"
+      "description": "Доступ: ADMIN"
+      "tags":
+        - "inventory"
+      "parameters":
+        -
+          "name": "X-User-Id"
+          "in": "header"
+          "required": true
+          "description": "UUID вошедшей учётной записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "type": "object"
+              "properties":
+                "inventoryNumber":
+                  "type": "string"
+                  "description": "Уникальный инвентарный номер"
+                  "minLength": 1
+                  "maxLength": 50
+                "name":
+                  "type": "string"
+                  "description": "Название"
+                  "minLength": 1
+                  "maxLength": 200
+                "category":
+                  "type": "string"
+                  "description": "Название существующей категории"
+                  "maxLength": 100
+                "description":
+                  "type": "string"
+                  "description": "Описание"
+                  "maxLength": 2000
+                "characteristics":
+                  "type": "string"
+                  "description": "Характеристики"
+                  "maxLength": 2000
+                "condition":
+                  "type": "string"
+                  "description": "Техническое состояние"
+                  "minLength": 1
+                  "maxLength": 200
+                "dailyRate":
+                  "type": "number"
+                  "description": "Тариф за сутки"
+                  "minimum": 0
+              "required":
+                - "inventoryNumber"
+                - "name"
+                - "category"
+                - "condition"
+                - "dailyRate"
+      "responses":
+        "201":
+          "description": "Успешно"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data":
+                    "type": "object"
+                    "properties":
+                      "id":
+                        "type": "string"
+                        "description": "Идентификатор"
+                        "format": "uuid"
+                      "inventoryNumber":
+                        "type": "string"
+                        "description": "Инвентарный номер"
+                      "name":
+                        "type": "string"
+                        "description": "Название"
+                      "category":
+                        "type": "string"
+                        "description": "Категория"
+                      "description":
+                        "type": "string"
+                        "description": "Описание"
+                      "characteristics":
+                        "type": "string"
+                        "description": "Характеристики"
+                      "condition":
+                        "type": "string"
+                        "description": "Техническое состояние"
+                      "dailyRate":
+                        "type": "number"
+                        "description": "Тариф за сутки"
+                      "status":
+                        "type": "string"
+                        "description": "Статус"
+                      "createdAt":
+                        "type": "string"
+                        "description": "Создано"
+                        "format": "date-time"
+                      "updatedAt":
+                        "type": "string"
+                        "description": "Изменено"
+                        "format": "date-time"
+        "400":
+          "description": "VALIDATION_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "VALIDATION_ERROR":
+                  "value":
+                    "error":
+                      "code": "VALIDATION_ERROR"
+                      "message": "Переданные данные не прошли проверку"
+                      "details": []
+        "401":
+          "description": "UNAUTHORIZED"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "UNAUTHORIZED":
+                  "value":
+                    "error":
+                      "code": "UNAUTHORIZED"
+                      "message": "Требуется вход в систему"
+                      "details": []
+        "403":
+          "description": "ACCOUNT_BLOCKED, FORBIDDEN"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "ACCOUNT_BLOCKED":
+                  "value":
+                    "error":
+                      "code": "ACCOUNT_BLOCKED"
+                      "message": "Учётная запись заблокирована"
+                      "details": []
+                "FORBIDDEN":
+                  "value":
+                    "error":
+                      "code": "FORBIDDEN"
+                      "message": "Недостаточно прав"
+                      "details": []
+        "409":
+          "description": "DUPLICATE_INVENTORY_NUMBER"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "DUPLICATE_INVENTORY_NUMBER":
+                  "value":
+                    "error":
+                      "code": "DUPLICATE_INVENTORY_NUMBER"
+                      "message": "Инвентарный номер занят"
+                      "details": []
+        "429":
+          "description": "TOO_MANY_REQUESTS"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "TOO_MANY_REQUESTS":
+                  "value":
+                    "error":
+                      "code": "TOO_MANY_REQUESTS"
+                      "message": "Слишком много запросов"
+                      "details": []
+        "500":
+          "description": "INTERNAL_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "INTERNAL_ERROR":
+                  "value":
+                    "error":
+                      "code": "INTERNAL_ERROR"
+                      "message": "Внутренняя ошибка сервера"
+                      "details": []
+  "/inventory/{id}":
+    "get":
+      "summary": "Карточка инвентаря"
+      "description": "Доступ: все"
+      "tags":
+        - "inventory"
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "description": "Идентификатор записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+        -
+          "name": "X-User-Id"
+          "in": "header"
+          "required": false
+          "description": "UUID вошедшей учётной записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "responses":
+        "200":
+          "description": "Успешно"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data":
+                    "type": "object"
+                    "properties":
+                      "id":
+                        "type": "string"
+                        "description": "Идентификатор"
+                        "format": "uuid"
+                      "inventoryNumber":
+                        "type": "string"
+                        "description": "Инвентарный номер"
+                      "name":
+                        "type": "string"
+                        "description": "Название"
+                      "category":
+                        "type": "string"
+                        "description": "Категория"
+                      "description":
+                        "type": "string"
+                        "description": "Описание"
+                      "characteristics":
+                        "type": "string"
+                        "description": "Характеристики"
+                      "condition":
+                        "type": "string"
+                        "description": "Техническое состояние"
+                      "dailyRate":
+                        "type": "number"
+                        "description": "Тариф за сутки"
+                      "status":
+                        "type": "string"
+                        "description": "Статус"
+                      "createdAt":
+                        "type": "string"
+                        "description": "Создано"
+                        "format": "date-time"
+                      "updatedAt":
+                        "type": "string"
+                        "description": "Изменено"
+                        "format": "date-time"
+        "400":
+          "description": "VALIDATION_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "VALIDATION_ERROR":
+                  "value":
+                    "error":
+                      "code": "VALIDATION_ERROR"
+                      "message": "Переданные данные не прошли проверку"
+                      "details": []
+        "404":
+          "description": "NOT_FOUND"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "NOT_FOUND":
+                  "value":
+                    "error":
+                      "code": "NOT_FOUND"
+                      "message": "Запись не найдена"
+                      "details": []
+        "429":
+          "description": "TOO_MANY_REQUESTS"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "TOO_MANY_REQUESTS":
+                  "value":
+                    "error":
+                      "code": "TOO_MANY_REQUESTS"
+                      "message": "Слишком много запросов"
+                      "details": []
+        "500":
+          "description": "INTERNAL_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "INTERNAL_ERROR":
+                  "value":
+                    "error":
+                      "code": "INTERNAL_ERROR"
+                      "message": "Внутренняя ошибка сервера"
+                      "details": []
+    "patch":
+      "summary": "Редактирование инвентаря"
+      "description": "Доступ: ADMIN"
+      "tags":
+        - "inventory"
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "description": "Идентификатор записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+        -
+          "name": "X-User-Id"
+          "in": "header"
+          "required": true
+          "description": "UUID вошедшей учётной записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "type": "object"
+              "properties":
+                "inventoryNumber":
+                  "type": "string"
+                  "description": "Уникальный инвентарный номер"
+                  "minLength": 1
+                  "maxLength": 50
+                "name":
+                  "type": "string"
+                  "description": "Название"
+                  "minLength": 1
+                  "maxLength": 200
+                "category":
+                  "type": "string"
+                  "description": "Название существующей категории"
+                  "maxLength": 100
+                "description":
+                  "type": "string"
+                  "description": "Описание"
+                  "maxLength": 2000
+                "characteristics":
+                  "type": "string"
+                  "description": "Характеристики"
+                  "maxLength": 2000
+                "condition":
+                  "type": "string"
+                  "description": "Техническое состояние"
+                  "minLength": 1
+                  "maxLength": 200
+                "dailyRate":
+                  "type": "number"
+                  "description": "Тариф за сутки"
+                  "minimum": 0
+      "responses":
+        "200":
+          "description": "Успешно"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data":
+                    "type": "object"
+                    "properties":
+                      "id":
+                        "type": "string"
+                        "description": "Идентификатор"
+                        "format": "uuid"
+                      "inventoryNumber":
+                        "type": "string"
+                        "description": "Инвентарный номер"
+                      "name":
+                        "type": "string"
+                        "description": "Название"
+                      "category":
+                        "type": "string"
+                        "description": "Категория"
+                      "description":
+                        "type": "string"
+                        "description": "Описание"
+                      "characteristics":
+                        "type": "string"
+                        "description": "Характеристики"
+                      "condition":
+                        "type": "string"
+                        "description": "Техническое состояние"
+                      "dailyRate":
+                        "type": "number"
+                        "description": "Тариф за сутки"
+                      "status":
+                        "type": "string"
+                        "description": "Статус"
+                      "createdAt":
+                        "type": "string"
+                        "description": "Создано"
+                        "format": "date-time"
+                      "updatedAt":
+                        "type": "string"
+                        "description": "Изменено"
+                        "format": "date-time"
+        "400":
+          "description": "VALIDATION_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "VALIDATION_ERROR":
+                  "value":
+                    "error":
+                      "code": "VALIDATION_ERROR"
+                      "message": "Переданные данные не прошли проверку"
+                      "details": []
+        "401":
+          "description": "UNAUTHORIZED"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "UNAUTHORIZED":
+                  "value":
+                    "error":
+                      "code": "UNAUTHORIZED"
+                      "message": "Требуется вход в систему"
+                      "details": []
+        "403":
+          "description": "ACCOUNT_BLOCKED, FORBIDDEN"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "ACCOUNT_BLOCKED":
+                  "value":
+                    "error":
+                      "code": "ACCOUNT_BLOCKED"
+                      "message": "Учётная запись заблокирована"
+                      "details": []
+                "FORBIDDEN":
+                  "value":
+                    "error":
+                      "code": "FORBIDDEN"
+                      "message": "Недостаточно прав"
+                      "details": []
+        "404":
+          "description": "NOT_FOUND"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "NOT_FOUND":
+                  "value":
+                    "error":
+                      "code": "NOT_FOUND"
+                      "message": "Запись не найдена"
+                      "details": []
+        "409":
+          "description": "DUPLICATE_INVENTORY_NUMBER"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "DUPLICATE_INVENTORY_NUMBER":
+                  "value":
+                    "error":
+                      "code": "DUPLICATE_INVENTORY_NUMBER"
+                      "message": "Инвентарный номер занят"
+                      "details": []
+        "429":
+          "description": "TOO_MANY_REQUESTS"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "TOO_MANY_REQUESTS":
+                  "value":
+                    "error":
+                      "code": "TOO_MANY_REQUESTS"
+                      "message": "Слишком много запросов"
+                      "details": []
+        "500":
+          "description": "INTERNAL_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "INTERNAL_ERROR":
+                  "value":
+                    "error":
+                      "code": "INTERNAL_ERROR"
+                      "message": "Внутренняя ошибка сервера"
+                      "details": []
+    "delete":
+      "summary": "Удаление инвентаря"
+      "description": "Доступ: ADMIN"
+      "tags":
+        - "inventory"
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "description": "Идентификатор записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+        -
+          "name": "X-User-Id"
+          "in": "header"
+          "required": true
+          "description": "UUID вошедшей учётной записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "responses":
+        "200":
+          "description": "Успешно"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data":
+                    "type": "object"
+                    "properties":
+                      "deleted":
+                        "type": "boolean"
+                        "description": "Признак удаления"
+        "400":
+          "description": "VALIDATION_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "VALIDATION_ERROR":
+                  "value":
+                    "error":
+                      "code": "VALIDATION_ERROR"
+                      "message": "Переданные данные не прошли проверку"
+                      "details": []
+        "401":
+          "description": "UNAUTHORIZED"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "UNAUTHORIZED":
+                  "value":
+                    "error":
+                      "code": "UNAUTHORIZED"
+                      "message": "Требуется вход в систему"
+                      "details": []
+        "403":
+          "description": "ACCOUNT_BLOCKED, FORBIDDEN"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "ACCOUNT_BLOCKED":
+                  "value":
+                    "error":
+                      "code": "ACCOUNT_BLOCKED"
+                      "message": "Учётная запись заблокирована"
+                      "details": []
+                "FORBIDDEN":
+                  "value":
+                    "error":
+                      "code": "FORBIDDEN"
+                      "message": "Недостаточно прав"
+                      "details": []
+        "404":
+          "description": "NOT_FOUND"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "NOT_FOUND":
+                  "value":
+                    "error":
+                      "code": "NOT_FOUND"
+                      "message": "Запись не найдена"
+                      "details": []
+        "409":
+          "description": "HAS_RELATED_RECORDS"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "HAS_RELATED_RECORDS":
+                  "value":
+                    "error":
+                      "code": "HAS_RELATED_RECORDS"
+                      "message": "Есть связанные записи"
+                      "details": []
+        "429":
+          "description": "TOO_MANY_REQUESTS"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "TOO_MANY_REQUESTS":
+                  "value":
+                    "error":
+                      "code": "TOO_MANY_REQUESTS"
+                      "message": "Слишком много запросов"
+                      "details": []
+        "500":
+          "description": "INTERNAL_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "INTERNAL_ERROR":
+                  "value":
+                    "error":
+                      "code": "INTERNAL_ERROR"
+                      "message": "Внутренняя ошибка сервера"
+                      "details": []
+  "/inventory/{id}/status":
+    "patch":
+      "summary": "Изменение статуса инвентаря"
+      "description": "Доступ: OPERATOR, ADMIN"
+      "tags":
+        - "inventory"
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "description": "Идентификатор записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+        -
+          "name": "X-User-Id"
+          "in": "header"
+          "required": true
+          "description": "UUID вошедшей учётной записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "type": "object"
+              "properties":
+                "status":
+                  "type": "string"
+                  "description": "Новый статус"
+                  "enum":
+                    - "AVAILABLE"
+                    - "MAINTENANCE"
+                    - "WRITTEN_OFF"
+              "required":
+                - "status"
+      "responses":
+        "200":
+          "description": "Успешно"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data":
+                    "type": "object"
+                    "properties":
+                      "id":
+                        "type": "string"
+                        "description": "Идентификатор"
+                        "format": "uuid"
+                      "inventoryNumber":
+                        "type": "string"
+                        "description": "Инвентарный номер"
+                      "name":
+                        "type": "string"
+                        "description": "Название"
+                      "category":
+                        "type": "string"
+                        "description": "Категория"
+                      "description":
+                        "type": "string"
+                        "description": "Описание"
+                      "characteristics":
+                        "type": "string"
+                        "description": "Характеристики"
+                      "condition":
+                        "type": "string"
+                        "description": "Техническое состояние"
+                      "dailyRate":
+                        "type": "number"
+                        "description": "Тариф за сутки"
+                      "status":
+                        "type": "string"
+                        "description": "Статус"
+                      "createdAt":
+                        "type": "string"
+                        "description": "Создано"
+                        "format": "date-time"
+                      "updatedAt":
+                        "type": "string"
+                        "description": "Изменено"
+                        "format": "date-time"
+        "400":
+          "description": "VALIDATION_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "VALIDATION_ERROR":
+                  "value":
+                    "error":
+                      "code": "VALIDATION_ERROR"
+                      "message": "Переданные данные не прошли проверку"
+                      "details": []
+        "401":
+          "description": "UNAUTHORIZED"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "UNAUTHORIZED":
+                  "value":
+                    "error":
+                      "code": "UNAUTHORIZED"
+                      "message": "Требуется вход в систему"
+                      "details": []
+        "403":
+          "description": "ACCOUNT_BLOCKED, FORBIDDEN"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "ACCOUNT_BLOCKED":
+                  "value":
+                    "error":
+                      "code": "ACCOUNT_BLOCKED"
+                      "message": "Учётная запись заблокирована"
+                      "details": []
+                "FORBIDDEN":
+                  "value":
+                    "error":
+                      "code": "FORBIDDEN"
+                      "message": "Недостаточно прав"
+                      "details": []
+        "404":
+          "description": "NOT_FOUND"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "NOT_FOUND":
+                  "value":
+                    "error":
+                      "code": "NOT_FOUND"
+                      "message": "Запись не найдена"
+                      "details": []
+        "409":
+          "description": "STATE_CONFLICT"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "STATE_CONFLICT":
+                  "value":
+                    "error":
+                      "code": "STATE_CONFLICT"
+                      "message": "Операция недопустима в текущем состоянии"
+                      "details": []
+        "429":
+          "description": "TOO_MANY_REQUESTS"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "TOO_MANY_REQUESTS":
+                  "value":
+                    "error":
+                      "code": "TOO_MANY_REQUESTS"
+                      "message": "Слишком много запросов"
+                      "details": []
+        "500":
+          "description": "INTERNAL_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "INTERNAL_ERROR":
+                  "value":
+                    "error":
+                      "code": "INTERNAL_ERROR"
+                      "message": "Внутренняя ошибка сервера"
+                      "details": []
+  "/rentals":
+    "post":
+      "summary": "Оформление заявки"
+      "description": "Доступ: USER"
+      "tags":
+        - "rentals"
+      "parameters":
+        -
+          "name": "X-User-Id"
+          "in": "header"
+          "required": true
+          "description": "UUID вошедшей учётной записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "type": "object"
+              "properties":
+                "inventoryId":
+                  "type": "string"
+                  "description": "Инвентарь"
+                  "format": "uuid"
+                "plannedStartAt":
+                  "type": "string"
+                  "description": "Начало, не в прошлом"
+                  "format": "date-time"
+                "plannedEndAt":
+                  "type": "string"
+                  "description": "Конец, позже начала"
+                  "format": "date-time"
+              "required":
+                - "inventoryId"
+                - "plannedStartAt"
+                - "plannedEndAt"
+      "responses":
+        "201":
+          "description": "Успешно"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data":
+                    "type": "object"
+                    "properties":
+                      "id":
+                        "type": "string"
+                        "description": "Идентификатор"
+                        "format": "uuid"
+                      "accountId":
+                        "type": "string"
+                        "description": "Владелец аренды"
+                        "format": "uuid"
+                      "inventoryId":
+                        "type": "string"
+                        "description": "Инвентарь"
+                        "format": "uuid"
+                      "status":
+                        "type": "string"
+                        "description": "Статус"
+                      "plannedStartAt":
+                        "type": "string"
+                        "description": "Плановое начало"
+                        "format": "date-time"
+                      "plannedEndAt":
+                        "type": "string"
+                        "description": "Плановый конец"
+                        "format": "date-time"
+                      "actualStartAt":
+                        "type": "string"
+                        "description": "Фактическая выдача"
+                        "format": "date-time"
+                        "nullable": true
+                      "actualEndAt":
+                        "type": "string"
+                        "description": "Фактический возврат"
+                        "format": "date-time"
+                        "nullable": true
+                      "fixedDailyRate":
+                        "type": "number"
+                        "description": "Тариф на момент заявки"
+                      "durationDays":
+                        "type": "integer"
+                        "description": "Начатых суток"
+                      "cost":
+                        "type": "number"
+                        "description": "Стоимость"
+                      "createdAt":
+                        "type": "string"
+                        "description": "Создано"
+                        "format": "date-time"
+                      "updatedAt":
+                        "type": "string"
+                        "description": "Изменено"
+                        "format": "date-time"
+        "400":
+          "description": "VALIDATION_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "VALIDATION_ERROR":
+                  "value":
+                    "error":
+                      "code": "VALIDATION_ERROR"
+                      "message": "Переданные данные не прошли проверку"
+                      "details": []
+        "401":
+          "description": "UNAUTHORIZED"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "UNAUTHORIZED":
+                  "value":
+                    "error":
+                      "code": "UNAUTHORIZED"
+                      "message": "Требуется вход в систему"
+                      "details": []
+        "403":
+          "description": "ACCOUNT_BLOCKED, FORBIDDEN"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "ACCOUNT_BLOCKED":
+                  "value":
+                    "error":
+                      "code": "ACCOUNT_BLOCKED"
+                      "message": "Учётная запись заблокирована"
+                      "details": []
+                "FORBIDDEN":
+                  "value":
+                    "error":
+                      "code": "FORBIDDEN"
+                      "message": "Недостаточно прав"
+                      "details": []
+        "404":
+          "description": "NOT_FOUND"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "NOT_FOUND":
+                  "value":
+                    "error":
+                      "code": "NOT_FOUND"
+                      "message": "Запись не найдена"
+                      "details": []
+        "409":
+          "description": "INVENTORY_UNAVAILABLE"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "INVENTORY_UNAVAILABLE":
+                  "value":
+                    "error":
+                      "code": "INVENTORY_UNAVAILABLE"
+                      "message": "Инвентарь недоступен"
+                      "details": []
+        "429":
+          "description": "TOO_MANY_REQUESTS"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "TOO_MANY_REQUESTS":
+                  "value":
+                    "error":
+                      "code": "TOO_MANY_REQUESTS"
+                      "message": "Слишком много запросов"
+                      "details": []
+        "500":
+          "description": "INTERNAL_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "INTERNAL_ERROR":
+                  "value":
+                    "error":
+                      "code": "INTERNAL_ERROR"
+                      "message": "Внутренняя ошибка сервера"
+                      "details": []
+    "get":
+      "summary": "Список аренд"
+      "description": "Доступ: вошедшие пользователи"
+      "tags":
+        - "rentals"
+      "parameters":
+        -
+          "name": "X-User-Id"
+          "in": "header"
+          "required": true
+          "description": "UUID вошедшей учётной записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+        -
+          "name": "status"
+          "in": "query"
+          "required": false
+          "description": "Статус"
+          "schema":
+            "type": "string"
+            "enum":
+              - "REQUESTED"
+              - "CONFIRMED"
+              - "ACTIVE"
+              - "COMPLETED"
+              - "CANCELLED"
+        -
+          "name": "dateFrom"
+          "in": "query"
+          "required": false
+          "description": "Начало интервала"
+          "schema":
+            "type": "string"
+            "format": "date-time"
+        -
+          "name": "dateTo"
+          "in": "query"
+          "required": false
+          "description": "Конец интервала"
+          "schema":
+            "type": "string"
+            "format": "date-time"
+      "responses":
+        "200":
+          "description": "Успешно"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data":
+                    "type": "array"
+                    "items":
+                      "type": "object"
+                      "properties":
+                        "id":
+                          "type": "string"
+                          "description": "Идентификатор"
+                          "format": "uuid"
+                        "accountId":
+                          "type": "string"
+                          "description": "Владелец аренды"
+                          "format": "uuid"
+                        "inventoryId":
+                          "type": "string"
+                          "description": "Инвентарь"
+                          "format": "uuid"
+                        "status":
+                          "type": "string"
+                          "description": "Статус"
+                        "plannedStartAt":
+                          "type": "string"
+                          "description": "Плановое начало"
+                          "format": "date-time"
+                        "plannedEndAt":
+                          "type": "string"
+                          "description": "Плановый конец"
+                          "format": "date-time"
+                        "actualStartAt":
+                          "type": "string"
+                          "description": "Фактическая выдача"
+                          "format": "date-time"
+                          "nullable": true
+                        "actualEndAt":
+                          "type": "string"
+                          "description": "Фактический возврат"
+                          "format": "date-time"
+                          "nullable": true
+                        "fixedDailyRate":
+                          "type": "number"
+                          "description": "Тариф на момент заявки"
+                        "durationDays":
+                          "type": "integer"
+                          "description": "Начатых суток"
+                        "cost":
+                          "type": "number"
+                          "description": "Стоимость"
+                        "createdAt":
+                          "type": "string"
+                          "description": "Создано"
+                          "format": "date-time"
+                        "updatedAt":
+                          "type": "string"
+                          "description": "Изменено"
+                          "format": "date-time"
+        "400":
+          "description": "VALIDATION_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "VALIDATION_ERROR":
+                  "value":
+                    "error":
+                      "code": "VALIDATION_ERROR"
+                      "message": "Переданные данные не прошли проверку"
+                      "details": []
+        "401":
+          "description": "UNAUTHORIZED"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "UNAUTHORIZED":
+                  "value":
+                    "error":
+                      "code": "UNAUTHORIZED"
+                      "message": "Требуется вход в систему"
+                      "details": []
+        "403":
+          "description": "ACCOUNT_BLOCKED"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "ACCOUNT_BLOCKED":
+                  "value":
+                    "error":
+                      "code": "ACCOUNT_BLOCKED"
+                      "message": "Учётная запись заблокирована"
+                      "details": []
+        "429":
+          "description": "TOO_MANY_REQUESTS"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "TOO_MANY_REQUESTS":
+                  "value":
+                    "error":
+                      "code": "TOO_MANY_REQUESTS"
+                      "message": "Слишком много запросов"
+                      "details": []
+        "500":
+          "description": "INTERNAL_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "INTERNAL_ERROR":
+                  "value":
+                    "error":
+                      "code": "INTERNAL_ERROR"
+                      "message": "Внутренняя ошибка сервера"
+                      "details": []
+  "/rentals/{id}":
+    "get":
+      "summary": "Карточка аренды"
+      "description": "Доступ: вошедшие пользователи"
+      "tags":
+        - "rentals"
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "description": "Идентификатор записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+        -
+          "name": "X-User-Id"
+          "in": "header"
+          "required": true
+          "description": "UUID вошедшей учётной записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "responses":
+        "200":
+          "description": "Успешно"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data":
+                    "type": "object"
+                    "properties":
+                      "id":
+                        "type": "string"
+                        "description": "Идентификатор"
+                        "format": "uuid"
+                      "accountId":
+                        "type": "string"
+                        "description": "Владелец аренды"
+                        "format": "uuid"
+                      "inventoryId":
+                        "type": "string"
+                        "description": "Инвентарь"
+                        "format": "uuid"
+                      "status":
+                        "type": "string"
+                        "description": "Статус"
+                      "plannedStartAt":
+                        "type": "string"
+                        "description": "Плановое начало"
+                        "format": "date-time"
+                      "plannedEndAt":
+                        "type": "string"
+                        "description": "Плановый конец"
+                        "format": "date-time"
+                      "actualStartAt":
+                        "type": "string"
+                        "description": "Фактическая выдача"
+                        "format": "date-time"
+                        "nullable": true
+                      "actualEndAt":
+                        "type": "string"
+                        "description": "Фактический возврат"
+                        "format": "date-time"
+                        "nullable": true
+                      "fixedDailyRate":
+                        "type": "number"
+                        "description": "Тариф на момент заявки"
+                      "durationDays":
+                        "type": "integer"
+                        "description": "Начатых суток"
+                      "cost":
+                        "type": "number"
+                        "description": "Стоимость"
+                      "createdAt":
+                        "type": "string"
+                        "description": "Создано"
+                        "format": "date-time"
+                      "updatedAt":
+                        "type": "string"
+                        "description": "Изменено"
+                        "format": "date-time"
+        "400":
+          "description": "VALIDATION_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "VALIDATION_ERROR":
+                  "value":
+                    "error":
+                      "code": "VALIDATION_ERROR"
+                      "message": "Переданные данные не прошли проверку"
+                      "details": []
+        "401":
+          "description": "UNAUTHORIZED"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "UNAUTHORIZED":
+                  "value":
+                    "error":
+                      "code": "UNAUTHORIZED"
+                      "message": "Требуется вход в систему"
+                      "details": []
+        "403":
+          "description": "FORBIDDEN, ACCOUNT_BLOCKED"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "FORBIDDEN":
+                  "value":
+                    "error":
+                      "code": "FORBIDDEN"
+                      "message": "Недостаточно прав"
+                      "details": []
+                "ACCOUNT_BLOCKED":
+                  "value":
+                    "error":
+                      "code": "ACCOUNT_BLOCKED"
+                      "message": "Учётная запись заблокирована"
+                      "details": []
+        "404":
+          "description": "NOT_FOUND"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "NOT_FOUND":
+                  "value":
+                    "error":
+                      "code": "NOT_FOUND"
+                      "message": "Запись не найдена"
+                      "details": []
+        "429":
+          "description": "TOO_MANY_REQUESTS"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "TOO_MANY_REQUESTS":
+                  "value":
+                    "error":
+                      "code": "TOO_MANY_REQUESTS"
+                      "message": "Слишком много запросов"
+                      "details": []
+        "500":
+          "description": "INTERNAL_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "INTERNAL_ERROR":
+                  "value":
+                    "error":
+                      "code": "INTERNAL_ERROR"
+                      "message": "Внутренняя ошибка сервера"
+                      "details": []
+    "patch":
+      "summary": "Изменение дат аренды"
+      "description": "Доступ: USER, ADMIN"
+      "tags":
+        - "rentals"
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "description": "Идентификатор записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+        -
+          "name": "X-User-Id"
+          "in": "header"
+          "required": true
+          "description": "UUID вошедшей учётной записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "type": "object"
+              "properties":
+                "plannedStartAt":
+                  "type": "string"
+                  "description": "Начало, не в прошлом"
+                  "format": "date-time"
+                "plannedEndAt":
+                  "type": "string"
+                  "description": "Конец, позже начала"
+                  "format": "date-time"
+              "required":
+                - "plannedStartAt"
+                - "plannedEndAt"
+      "responses":
+        "200":
+          "description": "Успешно"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data":
+                    "type": "object"
+                    "properties":
+                      "id":
+                        "type": "string"
+                        "description": "Идентификатор"
+                        "format": "uuid"
+                      "accountId":
+                        "type": "string"
+                        "description": "Владелец аренды"
+                        "format": "uuid"
+                      "inventoryId":
+                        "type": "string"
+                        "description": "Инвентарь"
+                        "format": "uuid"
+                      "status":
+                        "type": "string"
+                        "description": "Статус"
+                      "plannedStartAt":
+                        "type": "string"
+                        "description": "Плановое начало"
+                        "format": "date-time"
+                      "plannedEndAt":
+                        "type": "string"
+                        "description": "Плановый конец"
+                        "format": "date-time"
+                      "actualStartAt":
+                        "type": "string"
+                        "description": "Фактическая выдача"
+                        "format": "date-time"
+                        "nullable": true
+                      "actualEndAt":
+                        "type": "string"
+                        "description": "Фактический возврат"
+                        "format": "date-time"
+                        "nullable": true
+                      "fixedDailyRate":
+                        "type": "number"
+                        "description": "Тариф на момент заявки"
+                      "durationDays":
+                        "type": "integer"
+                        "description": "Начатых суток"
+                      "cost":
+                        "type": "number"
+                        "description": "Стоимость"
+                      "createdAt":
+                        "type": "string"
+                        "description": "Создано"
+                        "format": "date-time"
+                      "updatedAt":
+                        "type": "string"
+                        "description": "Изменено"
+                        "format": "date-time"
+        "400":
+          "description": "VALIDATION_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "VALIDATION_ERROR":
+                  "value":
+                    "error":
+                      "code": "VALIDATION_ERROR"
+                      "message": "Переданные данные не прошли проверку"
+                      "details": []
+        "401":
+          "description": "UNAUTHORIZED"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "UNAUTHORIZED":
+                  "value":
+                    "error":
+                      "code": "UNAUTHORIZED"
+                      "message": "Требуется вход в систему"
+                      "details": []
+        "403":
+          "description": "ACCOUNT_BLOCKED, FORBIDDEN"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "ACCOUNT_BLOCKED":
+                  "value":
+                    "error":
+                      "code": "ACCOUNT_BLOCKED"
+                      "message": "Учётная запись заблокирована"
+                      "details": []
+                "FORBIDDEN":
+                  "value":
+                    "error":
+                      "code": "FORBIDDEN"
+                      "message": "Недостаточно прав"
+                      "details": []
+        "404":
+          "description": "NOT_FOUND"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "NOT_FOUND":
+                  "value":
+                    "error":
+                      "code": "NOT_FOUND"
+                      "message": "Запись не найдена"
+                      "details": []
+        "409":
+          "description": "STATE_CONFLICT"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "STATE_CONFLICT":
+                  "value":
+                    "error":
+                      "code": "STATE_CONFLICT"
+                      "message": "Операция недопустима в текущем состоянии"
+                      "details": []
+        "429":
+          "description": "TOO_MANY_REQUESTS"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "TOO_MANY_REQUESTS":
+                  "value":
+                    "error":
+                      "code": "TOO_MANY_REQUESTS"
+                      "message": "Слишком много запросов"
+                      "details": []
+        "500":
+          "description": "INTERNAL_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "INTERNAL_ERROR":
+                  "value":
+                    "error":
+                      "code": "INTERNAL_ERROR"
+                      "message": "Внутренняя ошибка сервера"
+                      "details": []
+    "delete":
+      "summary": "Удаление отменённой аренды"
+      "description": "Доступ: ADMIN"
+      "tags":
+        - "rentals"
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "description": "Идентификатор записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+        -
+          "name": "X-User-Id"
+          "in": "header"
+          "required": true
+          "description": "UUID вошедшей учётной записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "responses":
+        "200":
+          "description": "Успешно"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data":
+                    "type": "object"
+                    "properties":
+                      "deleted":
+                        "type": "boolean"
+                        "description": "Признак удаления"
+        "400":
+          "description": "VALIDATION_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "VALIDATION_ERROR":
+                  "value":
+                    "error":
+                      "code": "VALIDATION_ERROR"
+                      "message": "Переданные данные не прошли проверку"
+                      "details": []
+        "401":
+          "description": "UNAUTHORIZED"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "UNAUTHORIZED":
+                  "value":
+                    "error":
+                      "code": "UNAUTHORIZED"
+                      "message": "Требуется вход в систему"
+                      "details": []
+        "403":
+          "description": "ACCOUNT_BLOCKED, FORBIDDEN"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "ACCOUNT_BLOCKED":
+                  "value":
+                    "error":
+                      "code": "ACCOUNT_BLOCKED"
+                      "message": "Учётная запись заблокирована"
+                      "details": []
+                "FORBIDDEN":
+                  "value":
+                    "error":
+                      "code": "FORBIDDEN"
+                      "message": "Недостаточно прав"
+                      "details": []
+        "404":
+          "description": "NOT_FOUND"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "NOT_FOUND":
+                  "value":
+                    "error":
+                      "code": "NOT_FOUND"
+                      "message": "Запись не найдена"
+                      "details": []
+        "409":
+          "description": "STATE_CONFLICT, HAS_RELATED_RECORDS"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "STATE_CONFLICT":
+                  "value":
+                    "error":
+                      "code": "STATE_CONFLICT"
+                      "message": "Операция недопустима в текущем состоянии"
+                      "details": []
+                "HAS_RELATED_RECORDS":
+                  "value":
+                    "error":
+                      "code": "HAS_RELATED_RECORDS"
+                      "message": "Есть связанные записи"
+                      "details": []
+        "429":
+          "description": "TOO_MANY_REQUESTS"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "TOO_MANY_REQUESTS":
+                  "value":
+                    "error":
+                      "code": "TOO_MANY_REQUESTS"
+                      "message": "Слишком много запросов"
+                      "details": []
+        "500":
+          "description": "INTERNAL_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "INTERNAL_ERROR":
+                  "value":
+                    "error":
+                      "code": "INTERNAL_ERROR"
+                      "message": "Внутренняя ошибка сервера"
+                      "details": []
+  "/rentals/{id}/cancel":
+    "post":
+      "summary": "Отмена заявки"
+      "description": "Доступ: USER, OPERATOR, ADMIN"
+      "tags":
+        - "rentals"
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "description": "Идентификатор записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+        -
+          "name": "X-User-Id"
+          "in": "header"
+          "required": true
+          "description": "UUID вошедшей учётной записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "responses":
+        "200":
+          "description": "Успешно"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data":
+                    "type": "object"
+                    "properties":
+                      "id":
+                        "type": "string"
+                        "description": "Идентификатор"
+                        "format": "uuid"
+                      "accountId":
+                        "type": "string"
+                        "description": "Владелец аренды"
+                        "format": "uuid"
+                      "inventoryId":
+                        "type": "string"
+                        "description": "Инвентарь"
+                        "format": "uuid"
+                      "status":
+                        "type": "string"
+                        "description": "Статус"
+                      "plannedStartAt":
+                        "type": "string"
+                        "description": "Плановое начало"
+                        "format": "date-time"
+                      "plannedEndAt":
+                        "type": "string"
+                        "description": "Плановый конец"
+                        "format": "date-time"
+                      "actualStartAt":
+                        "type": "string"
+                        "description": "Фактическая выдача"
+                        "format": "date-time"
+                        "nullable": true
+                      "actualEndAt":
+                        "type": "string"
+                        "description": "Фактический возврат"
+                        "format": "date-time"
+                        "nullable": true
+                      "fixedDailyRate":
+                        "type": "number"
+                        "description": "Тариф на момент заявки"
+                      "durationDays":
+                        "type": "integer"
+                        "description": "Начатых суток"
+                      "cost":
+                        "type": "number"
+                        "description": "Стоимость"
+                      "createdAt":
+                        "type": "string"
+                        "description": "Создано"
+                        "format": "date-time"
+                      "updatedAt":
+                        "type": "string"
+                        "description": "Изменено"
+                        "format": "date-time"
+        "400":
+          "description": "VALIDATION_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "VALIDATION_ERROR":
+                  "value":
+                    "error":
+                      "code": "VALIDATION_ERROR"
+                      "message": "Переданные данные не прошли проверку"
+                      "details": []
+        "401":
+          "description": "UNAUTHORIZED"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "UNAUTHORIZED":
+                  "value":
+                    "error":
+                      "code": "UNAUTHORIZED"
+                      "message": "Требуется вход в систему"
+                      "details": []
+        "403":
+          "description": "ACCOUNT_BLOCKED, FORBIDDEN"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "ACCOUNT_BLOCKED":
+                  "value":
+                    "error":
+                      "code": "ACCOUNT_BLOCKED"
+                      "message": "Учётная запись заблокирована"
+                      "details": []
+                "FORBIDDEN":
+                  "value":
+                    "error":
+                      "code": "FORBIDDEN"
+                      "message": "Недостаточно прав"
+                      "details": []
+        "404":
+          "description": "NOT_FOUND"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "NOT_FOUND":
+                  "value":
+                    "error":
+                      "code": "NOT_FOUND"
+                      "message": "Запись не найдена"
+                      "details": []
+        "409":
+          "description": "STATE_CONFLICT"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "STATE_CONFLICT":
+                  "value":
+                    "error":
+                      "code": "STATE_CONFLICT"
+                      "message": "Операция недопустима в текущем состоянии"
+                      "details": []
+        "429":
+          "description": "TOO_MANY_REQUESTS"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "TOO_MANY_REQUESTS":
+                  "value":
+                    "error":
+                      "code": "TOO_MANY_REQUESTS"
+                      "message": "Слишком много запросов"
+                      "details": []
+        "500":
+          "description": "INTERNAL_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "INTERNAL_ERROR":
+                  "value":
+                    "error":
+                      "code": "INTERNAL_ERROR"
+                      "message": "Внутренняя ошибка сервера"
+                      "details": []
+  "/rentals/{id}/confirm":
+    "post":
+      "summary": "Подтверждение заявки"
+      "description": "Доступ: OPERATOR, ADMIN"
+      "tags":
+        - "rentals"
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "description": "Идентификатор записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+        -
+          "name": "X-User-Id"
+          "in": "header"
+          "required": true
+          "description": "UUID вошедшей учётной записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "responses":
+        "200":
+          "description": "Успешно"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data":
+                    "type": "object"
+                    "properties":
+                      "id":
+                        "type": "string"
+                        "description": "Идентификатор"
+                        "format": "uuid"
+                      "accountId":
+                        "type": "string"
+                        "description": "Владелец аренды"
+                        "format": "uuid"
+                      "inventoryId":
+                        "type": "string"
+                        "description": "Инвентарь"
+                        "format": "uuid"
+                      "status":
+                        "type": "string"
+                        "description": "Статус"
+                      "plannedStartAt":
+                        "type": "string"
+                        "description": "Плановое начало"
+                        "format": "date-time"
+                      "plannedEndAt":
+                        "type": "string"
+                        "description": "Плановый конец"
+                        "format": "date-time"
+                      "actualStartAt":
+                        "type": "string"
+                        "description": "Фактическая выдача"
+                        "format": "date-time"
+                        "nullable": true
+                      "actualEndAt":
+                        "type": "string"
+                        "description": "Фактический возврат"
+                        "format": "date-time"
+                        "nullable": true
+                      "fixedDailyRate":
+                        "type": "number"
+                        "description": "Тариф на момент заявки"
+                      "durationDays":
+                        "type": "integer"
+                        "description": "Начатых суток"
+                      "cost":
+                        "type": "number"
+                        "description": "Стоимость"
+                      "createdAt":
+                        "type": "string"
+                        "description": "Создано"
+                        "format": "date-time"
+                      "updatedAt":
+                        "type": "string"
+                        "description": "Изменено"
+                        "format": "date-time"
+        "400":
+          "description": "VALIDATION_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "VALIDATION_ERROR":
+                  "value":
+                    "error":
+                      "code": "VALIDATION_ERROR"
+                      "message": "Переданные данные не прошли проверку"
+                      "details": []
+        "401":
+          "description": "UNAUTHORIZED"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "UNAUTHORIZED":
+                  "value":
+                    "error":
+                      "code": "UNAUTHORIZED"
+                      "message": "Требуется вход в систему"
+                      "details": []
+        "403":
+          "description": "ACCOUNT_BLOCKED, FORBIDDEN"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "ACCOUNT_BLOCKED":
+                  "value":
+                    "error":
+                      "code": "ACCOUNT_BLOCKED"
+                      "message": "Учётная запись заблокирована"
+                      "details": []
+                "FORBIDDEN":
+                  "value":
+                    "error":
+                      "code": "FORBIDDEN"
+                      "message": "Недостаточно прав"
+                      "details": []
+        "404":
+          "description": "NOT_FOUND"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "NOT_FOUND":
+                  "value":
+                    "error":
+                      "code": "NOT_FOUND"
+                      "message": "Запись не найдена"
+                      "details": []
+        "409":
+          "description": "STATE_CONFLICT"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "STATE_CONFLICT":
+                  "value":
+                    "error":
+                      "code": "STATE_CONFLICT"
+                      "message": "Операция недопустима в текущем состоянии"
+                      "details": []
+        "429":
+          "description": "TOO_MANY_REQUESTS"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "TOO_MANY_REQUESTS":
+                  "value":
+                    "error":
+                      "code": "TOO_MANY_REQUESTS"
+                      "message": "Слишком много запросов"
+                      "details": []
+        "500":
+          "description": "INTERNAL_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "INTERNAL_ERROR":
+                  "value":
+                    "error":
+                      "code": "INTERNAL_ERROR"
+                      "message": "Внутренняя ошибка сервера"
+                      "details": []
+  "/rentals/{id}/issue":
+    "post":
+      "summary": "Выдача инвентаря"
+      "description": "Доступ: OPERATOR, ADMIN"
+      "tags":
+        - "rentals"
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "description": "Идентификатор записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+        -
+          "name": "X-User-Id"
+          "in": "header"
+          "required": true
+          "description": "UUID вошедшей учётной записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "responses":
+        "200":
+          "description": "Успешно"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data":
+                    "type": "object"
+                    "properties":
+                      "id":
+                        "type": "string"
+                        "description": "Идентификатор"
+                        "format": "uuid"
+                      "accountId":
+                        "type": "string"
+                        "description": "Владелец аренды"
+                        "format": "uuid"
+                      "inventoryId":
+                        "type": "string"
+                        "description": "Инвентарь"
+                        "format": "uuid"
+                      "status":
+                        "type": "string"
+                        "description": "Статус"
+                      "plannedStartAt":
+                        "type": "string"
+                        "description": "Плановое начало"
+                        "format": "date-time"
+                      "plannedEndAt":
+                        "type": "string"
+                        "description": "Плановый конец"
+                        "format": "date-time"
+                      "actualStartAt":
+                        "type": "string"
+                        "description": "Фактическая выдача"
+                        "format": "date-time"
+                        "nullable": true
+                      "actualEndAt":
+                        "type": "string"
+                        "description": "Фактический возврат"
+                        "format": "date-time"
+                        "nullable": true
+                      "fixedDailyRate":
+                        "type": "number"
+                        "description": "Тариф на момент заявки"
+                      "durationDays":
+                        "type": "integer"
+                        "description": "Начатых суток"
+                      "cost":
+                        "type": "number"
+                        "description": "Стоимость"
+                      "createdAt":
+                        "type": "string"
+                        "description": "Создано"
+                        "format": "date-time"
+                      "updatedAt":
+                        "type": "string"
+                        "description": "Изменено"
+                        "format": "date-time"
+        "400":
+          "description": "VALIDATION_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "VALIDATION_ERROR":
+                  "value":
+                    "error":
+                      "code": "VALIDATION_ERROR"
+                      "message": "Переданные данные не прошли проверку"
+                      "details": []
+        "401":
+          "description": "UNAUTHORIZED"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "UNAUTHORIZED":
+                  "value":
+                    "error":
+                      "code": "UNAUTHORIZED"
+                      "message": "Требуется вход в систему"
+                      "details": []
+        "403":
+          "description": "ACCOUNT_BLOCKED, FORBIDDEN"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "ACCOUNT_BLOCKED":
+                  "value":
+                    "error":
+                      "code": "ACCOUNT_BLOCKED"
+                      "message": "Учётная запись заблокирована"
+                      "details": []
+                "FORBIDDEN":
+                  "value":
+                    "error":
+                      "code": "FORBIDDEN"
+                      "message": "Недостаточно прав"
+                      "details": []
+        "404":
+          "description": "NOT_FOUND"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "NOT_FOUND":
+                  "value":
+                    "error":
+                      "code": "NOT_FOUND"
+                      "message": "Запись не найдена"
+                      "details": []
+        "409":
+          "description": "STATE_CONFLICT"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "STATE_CONFLICT":
+                  "value":
+                    "error":
+                      "code": "STATE_CONFLICT"
+                      "message": "Операция недопустима в текущем состоянии"
+                      "details": []
+        "429":
+          "description": "TOO_MANY_REQUESTS"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "TOO_MANY_REQUESTS":
+                  "value":
+                    "error":
+                      "code": "TOO_MANY_REQUESTS"
+                      "message": "Слишком много запросов"
+                      "details": []
+        "500":
+          "description": "INTERNAL_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "INTERNAL_ERROR":
+                  "value":
+                    "error":
+                      "code": "INTERNAL_ERROR"
+                      "message": "Внутренняя ошибка сервера"
+                      "details": []
+  "/rentals/{id}/return":
+    "post":
+      "summary": "Приём инвентаря"
+      "description": "Доступ: OPERATOR, ADMIN"
+      "tags":
+        - "rentals"
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "description": "Идентификатор записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+        -
+          "name": "X-User-Id"
+          "in": "header"
+          "required": true
+          "description": "UUID вошедшей учётной записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "type": "object"
+              "properties":
+                "condition":
+                  "type": "string"
+                  "description": "Состояние после возврата"
+                  "minLength": 1
+                  "maxLength": 200
+                "inventoryStatus":
+                  "type": "string"
+                  "description": "Статус инвентаря"
+                  "enum":
+                    - "AVAILABLE"
+                    - "MAINTENANCE"
+              "required":
+                - "condition"
+                - "inventoryStatus"
+      "responses":
+        "200":
+          "description": "Успешно"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data":
+                    "type": "object"
+                    "properties":
+                      "id":
+                        "type": "string"
+                        "description": "Идентификатор"
+                        "format": "uuid"
+                      "accountId":
+                        "type": "string"
+                        "description": "Владелец аренды"
+                        "format": "uuid"
+                      "inventoryId":
+                        "type": "string"
+                        "description": "Инвентарь"
+                        "format": "uuid"
+                      "status":
+                        "type": "string"
+                        "description": "Статус"
+                      "plannedStartAt":
+                        "type": "string"
+                        "description": "Плановое начало"
+                        "format": "date-time"
+                      "plannedEndAt":
+                        "type": "string"
+                        "description": "Плановый конец"
+                        "format": "date-time"
+                      "actualStartAt":
+                        "type": "string"
+                        "description": "Фактическая выдача"
+                        "format": "date-time"
+                        "nullable": true
+                      "actualEndAt":
+                        "type": "string"
+                        "description": "Фактический возврат"
+                        "format": "date-time"
+                        "nullable": true
+                      "fixedDailyRate":
+                        "type": "number"
+                        "description": "Тариф на момент заявки"
+                      "durationDays":
+                        "type": "integer"
+                        "description": "Начатых суток"
+                      "cost":
+                        "type": "number"
+                        "description": "Стоимость"
+                      "createdAt":
+                        "type": "string"
+                        "description": "Создано"
+                        "format": "date-time"
+                      "updatedAt":
+                        "type": "string"
+                        "description": "Изменено"
+                        "format": "date-time"
+        "400":
+          "description": "VALIDATION_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "VALIDATION_ERROR":
+                  "value":
+                    "error":
+                      "code": "VALIDATION_ERROR"
+                      "message": "Переданные данные не прошли проверку"
+                      "details": []
+        "401":
+          "description": "UNAUTHORIZED"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "UNAUTHORIZED":
+                  "value":
+                    "error":
+                      "code": "UNAUTHORIZED"
+                      "message": "Требуется вход в систему"
+                      "details": []
+        "403":
+          "description": "ACCOUNT_BLOCKED, FORBIDDEN"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "ACCOUNT_BLOCKED":
+                  "value":
+                    "error":
+                      "code": "ACCOUNT_BLOCKED"
+                      "message": "Учётная запись заблокирована"
+                      "details": []
+                "FORBIDDEN":
+                  "value":
+                    "error":
+                      "code": "FORBIDDEN"
+                      "message": "Недостаточно прав"
+                      "details": []
+        "404":
+          "description": "NOT_FOUND"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "NOT_FOUND":
+                  "value":
+                    "error":
+                      "code": "NOT_FOUND"
+                      "message": "Запись не найдена"
+                      "details": []
+        "409":
+          "description": "STATE_CONFLICT"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "STATE_CONFLICT":
+                  "value":
+                    "error":
+                      "code": "STATE_CONFLICT"
+                      "message": "Операция недопустима в текущем состоянии"
+                      "details": []
+        "429":
+          "description": "TOO_MANY_REQUESTS"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "TOO_MANY_REQUESTS":
+                  "value":
+                    "error":
+                      "code": "TOO_MANY_REQUESTS"
+                      "message": "Слишком много запросов"
+                      "details": []
+        "500":
+          "description": "INTERNAL_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "INTERNAL_ERROR":
+                  "value":
+                    "error":
+                      "code": "INTERNAL_ERROR"
+                      "message": "Внутренняя ошибка сервера"
+                      "details": []
+  "/transactions":
+    "get":
+      "summary": "Список транзакций"
+      "description": "Доступ: вошедшие пользователи"
+      "tags":
+        - "transactions"
+      "parameters":
+        -
+          "name": "X-User-Id"
+          "in": "header"
+          "required": true
+          "description": "UUID вошедшей учётной записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+        -
+          "name": "type"
+          "in": "query"
+          "required": false
+          "description": "Тип"
+          "schema":
+            "type": "string"
+            "enum":
+              - "CHARGE"
+              - "PAYMENT"
+              - "REFUND"
+        -
+          "name": "status"
+          "in": "query"
+          "required": false
+          "description": "Статус"
+          "schema":
+            "type": "string"
+            "enum":
+              - "CREATED"
+              - "POSTED"
+              - "CANCELLED"
+        -
+          "name": "dateFrom"
+          "in": "query"
+          "required": false
+          "description": "Начало интервала"
+          "schema":
+            "type": "string"
+            "format": "date-time"
+        -
+          "name": "dateTo"
+          "in": "query"
+          "required": false
+          "description": "Конец интервала"
+          "schema":
+            "type": "string"
+            "format": "date-time"
+      "responses":
+        "200":
+          "description": "Успешно"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data":
+                    "type": "array"
+                    "items":
+                      "type": "object"
+                      "properties":
+                        "id":
+                          "type": "string"
+                          "description": "Идентификатор"
+                          "format": "uuid"
+                        "rentalId":
+                          "type": "string"
+                          "description": "Аренда"
+                          "format": "uuid"
+                        "accountId":
+                          "type": "string"
+                          "description": "Владелец аренды"
+                          "format": "uuid"
+                        "type":
+                          "type": "string"
+                          "description": "Тип"
+                        "status":
+                          "type": "string"
+                          "description": "Статус"
+                        "amount":
+                          "type": "number"
+                          "description": "Сумма"
+                        "comment":
+                          "type": "string"
+                          "description": "Комментарий"
+                          "nullable": true
+                        "createdAt":
+                          "type": "string"
+                          "description": "Создано"
+                          "format": "date-time"
+                        "updatedAt":
+                          "type": "string"
+                          "description": "Изменено"
+                          "format": "date-time"
+        "400":
+          "description": "VALIDATION_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "VALIDATION_ERROR":
+                  "value":
+                    "error":
+                      "code": "VALIDATION_ERROR"
+                      "message": "Переданные данные не прошли проверку"
+                      "details": []
+        "401":
+          "description": "UNAUTHORIZED"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "UNAUTHORIZED":
+                  "value":
+                    "error":
+                      "code": "UNAUTHORIZED"
+                      "message": "Требуется вход в систему"
+                      "details": []
+        "403":
+          "description": "ACCOUNT_BLOCKED"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "ACCOUNT_BLOCKED":
+                  "value":
+                    "error":
+                      "code": "ACCOUNT_BLOCKED"
+                      "message": "Учётная запись заблокирована"
+                      "details": []
+        "429":
+          "description": "TOO_MANY_REQUESTS"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "TOO_MANY_REQUESTS":
+                  "value":
+                    "error":
+                      "code": "TOO_MANY_REQUESTS"
+                      "message": "Слишком много запросов"
+                      "details": []
+        "500":
+          "description": "INTERNAL_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "INTERNAL_ERROR":
+                  "value":
+                    "error":
+                      "code": "INTERNAL_ERROR"
+                      "message": "Внутренняя ошибка сервера"
+                      "details": []
+    "post":
+      "summary": "Создание оплаты или возврата"
+      "description": "Доступ: OPERATOR, ADMIN"
+      "tags":
+        - "transactions"
+      "parameters":
+        -
+          "name": "X-User-Id"
+          "in": "header"
+          "required": true
+          "description": "UUID вошедшей учётной записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "type": "object"
+              "properties":
+                "rentalId":
+                  "type": "string"
+                  "description": "Аренда"
+                  "format": "uuid"
+                "type":
+                  "type": "string"
+                  "description": "Тип операции"
+                  "enum":
+                    - "PAYMENT"
+                    - "REFUND"
+                "amount":
+                  "type": "number"
+                  "description": "Сумма больше 0"
+                  "minimum": 0.01
+                "comment":
+                  "type": "string"
+                  "description": "Комментарий"
+                  "maxLength": 500
+              "required":
+                - "rentalId"
+                - "type"
+                - "amount"
+      "responses":
+        "201":
+          "description": "Успешно"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data":
+                    "type": "object"
+                    "properties":
+                      "id":
+                        "type": "string"
+                        "description": "Идентификатор"
+                        "format": "uuid"
+                      "rentalId":
+                        "type": "string"
+                        "description": "Аренда"
+                        "format": "uuid"
+                      "accountId":
+                        "type": "string"
+                        "description": "Владелец аренды"
+                        "format": "uuid"
+                      "type":
+                        "type": "string"
+                        "description": "Тип"
+                      "status":
+                        "type": "string"
+                        "description": "Статус"
+                      "amount":
+                        "type": "number"
+                        "description": "Сумма"
+                      "comment":
+                        "type": "string"
+                        "description": "Комментарий"
+                        "nullable": true
+                      "createdAt":
+                        "type": "string"
+                        "description": "Создано"
+                        "format": "date-time"
+                      "updatedAt":
+                        "type": "string"
+                        "description": "Изменено"
+                        "format": "date-time"
+        "400":
+          "description": "VALIDATION_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "VALIDATION_ERROR":
+                  "value":
+                    "error":
+                      "code": "VALIDATION_ERROR"
+                      "message": "Переданные данные не прошли проверку"
+                      "details": []
+        "401":
+          "description": "UNAUTHORIZED"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "UNAUTHORIZED":
+                  "value":
+                    "error":
+                      "code": "UNAUTHORIZED"
+                      "message": "Требуется вход в систему"
+                      "details": []
+        "403":
+          "description": "ACCOUNT_BLOCKED, FORBIDDEN"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "ACCOUNT_BLOCKED":
+                  "value":
+                    "error":
+                      "code": "ACCOUNT_BLOCKED"
+                      "message": "Учётная запись заблокирована"
+                      "details": []
+                "FORBIDDEN":
+                  "value":
+                    "error":
+                      "code": "FORBIDDEN"
+                      "message": "Недостаточно прав"
+                      "details": []
+        "404":
+          "description": "NOT_FOUND"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "NOT_FOUND":
+                  "value":
+                    "error":
+                      "code": "NOT_FOUND"
+                      "message": "Запись не найдена"
+                      "details": []
+        "409":
+          "description": "FINANCIAL_CONFLICT"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "FINANCIAL_CONFLICT":
+                  "value":
+                    "error":
+                      "code": "FINANCIAL_CONFLICT"
+                      "message": "Нарушен баланс начислений, оплат и возвратов"
+                      "details": []
+        "429":
+          "description": "TOO_MANY_REQUESTS"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "TOO_MANY_REQUESTS":
+                  "value":
+                    "error":
+                      "code": "TOO_MANY_REQUESTS"
+                      "message": "Слишком много запросов"
+                      "details": []
+        "500":
+          "description": "INTERNAL_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "INTERNAL_ERROR":
+                  "value":
+                    "error":
+                      "code": "INTERNAL_ERROR"
+                      "message": "Внутренняя ошибка сервера"
+                      "details": []
+  "/transactions/{id}":
+    "get":
+      "summary": "Карточка транзакции"
+      "description": "Доступ: вошедшие пользователи"
+      "tags":
+        - "transactions"
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "description": "Идентификатор записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+        -
+          "name": "X-User-Id"
+          "in": "header"
+          "required": true
+          "description": "UUID вошедшей учётной записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "responses":
+        "200":
+          "description": "Успешно"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data":
+                    "type": "object"
+                    "properties":
+                      "id":
+                        "type": "string"
+                        "description": "Идентификатор"
+                        "format": "uuid"
+                      "rentalId":
+                        "type": "string"
+                        "description": "Аренда"
+                        "format": "uuid"
+                      "accountId":
+                        "type": "string"
+                        "description": "Владелец аренды"
+                        "format": "uuid"
+                      "type":
+                        "type": "string"
+                        "description": "Тип"
+                      "status":
+                        "type": "string"
+                        "description": "Статус"
+                      "amount":
+                        "type": "number"
+                        "description": "Сумма"
+                      "comment":
+                        "type": "string"
+                        "description": "Комментарий"
+                        "nullable": true
+                      "createdAt":
+                        "type": "string"
+                        "description": "Создано"
+                        "format": "date-time"
+                      "updatedAt":
+                        "type": "string"
+                        "description": "Изменено"
+                        "format": "date-time"
+        "400":
+          "description": "VALIDATION_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "VALIDATION_ERROR":
+                  "value":
+                    "error":
+                      "code": "VALIDATION_ERROR"
+                      "message": "Переданные данные не прошли проверку"
+                      "details": []
+        "401":
+          "description": "UNAUTHORIZED"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "UNAUTHORIZED":
+                  "value":
+                    "error":
+                      "code": "UNAUTHORIZED"
+                      "message": "Требуется вход в систему"
+                      "details": []
+        "403":
+          "description": "FORBIDDEN, ACCOUNT_BLOCKED"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "FORBIDDEN":
+                  "value":
+                    "error":
+                      "code": "FORBIDDEN"
+                      "message": "Недостаточно прав"
+                      "details": []
+                "ACCOUNT_BLOCKED":
+                  "value":
+                    "error":
+                      "code": "ACCOUNT_BLOCKED"
+                      "message": "Учётная запись заблокирована"
+                      "details": []
+        "404":
+          "description": "NOT_FOUND"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "NOT_FOUND":
+                  "value":
+                    "error":
+                      "code": "NOT_FOUND"
+                      "message": "Запись не найдена"
+                      "details": []
+        "429":
+          "description": "TOO_MANY_REQUESTS"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "TOO_MANY_REQUESTS":
+                  "value":
+                    "error":
+                      "code": "TOO_MANY_REQUESTS"
+                      "message": "Слишком много запросов"
+                      "details": []
+        "500":
+          "description": "INTERNAL_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "INTERNAL_ERROR":
+                  "value":
+                    "error":
+                      "code": "INTERNAL_ERROR"
+                      "message": "Внутренняя ошибка сервера"
+                      "details": []
+  "/transactions/{id}/status":
+    "patch":
+      "summary": "Изменение статуса транзакции"
+      "description": "Доступ: OPERATOR, ADMIN"
+      "tags":
+        - "transactions"
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "description": "Идентификатор записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+        -
+          "name": "X-User-Id"
+          "in": "header"
+          "required": true
+          "description": "UUID вошедшей учётной записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "type": "object"
+              "properties":
+                "status":
+                  "type": "string"
+                  "description": "Новый статус"
+                  "enum":
+                    - "POSTED"
+                    - "CANCELLED"
+              "required":
+                - "status"
+      "responses":
+        "200":
+          "description": "Успешно"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data":
+                    "type": "object"
+                    "properties":
+                      "id":
+                        "type": "string"
+                        "description": "Идентификатор"
+                        "format": "uuid"
+                      "rentalId":
+                        "type": "string"
+                        "description": "Аренда"
+                        "format": "uuid"
+                      "accountId":
+                        "type": "string"
+                        "description": "Владелец аренды"
+                        "format": "uuid"
+                      "type":
+                        "type": "string"
+                        "description": "Тип"
+                      "status":
+                        "type": "string"
+                        "description": "Статус"
+                      "amount":
+                        "type": "number"
+                        "description": "Сумма"
+                      "comment":
+                        "type": "string"
+                        "description": "Комментарий"
+                        "nullable": true
+                      "createdAt":
+                        "type": "string"
+                        "description": "Создано"
+                        "format": "date-time"
+                      "updatedAt":
+                        "type": "string"
+                        "description": "Изменено"
+                        "format": "date-time"
+        "400":
+          "description": "VALIDATION_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "VALIDATION_ERROR":
+                  "value":
+                    "error":
+                      "code": "VALIDATION_ERROR"
+                      "message": "Переданные данные не прошли проверку"
+                      "details": []
+        "401":
+          "description": "UNAUTHORIZED"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "UNAUTHORIZED":
+                  "value":
+                    "error":
+                      "code": "UNAUTHORIZED"
+                      "message": "Требуется вход в систему"
+                      "details": []
+        "403":
+          "description": "ACCOUNT_BLOCKED, FORBIDDEN"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "ACCOUNT_BLOCKED":
+                  "value":
+                    "error":
+                      "code": "ACCOUNT_BLOCKED"
+                      "message": "Учётная запись заблокирована"
+                      "details": []
+                "FORBIDDEN":
+                  "value":
+                    "error":
+                      "code": "FORBIDDEN"
+                      "message": "Недостаточно прав"
+                      "details": []
+        "404":
+          "description": "NOT_FOUND"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "NOT_FOUND":
+                  "value":
+                    "error":
+                      "code": "NOT_FOUND"
+                      "message": "Запись не найдена"
+                      "details": []
+        "409":
+          "description": "STATE_CONFLICT, FINANCIAL_CONFLICT"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "STATE_CONFLICT":
+                  "value":
+                    "error":
+                      "code": "STATE_CONFLICT"
+                      "message": "Операция недопустима в текущем состоянии"
+                      "details": []
+                "FINANCIAL_CONFLICT":
+                  "value":
+                    "error":
+                      "code": "FINANCIAL_CONFLICT"
+                      "message": "Нарушен баланс начислений, оплат и возвратов"
+                      "details": []
+        "429":
+          "description": "TOO_MANY_REQUESTS"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "TOO_MANY_REQUESTS":
+                  "value":
+                    "error":
+                      "code": "TOO_MANY_REQUESTS"
+                      "message": "Слишком много запросов"
+                      "details": []
+        "500":
+          "description": "INTERNAL_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "INTERNAL_ERROR":
+                  "value":
+                    "error":
+                      "code": "INTERNAL_ERROR"
+                      "message": "Внутренняя ошибка сервера"
+                      "details": []
+  "/accounts":
+    "get":
+      "summary": "Список учётных записей"
+      "description": "Доступ: OPERATOR, ADMIN"
+      "tags":
+        - "accounts"
+      "parameters":
+        -
+          "name": "X-User-Id"
+          "in": "header"
+          "required": true
+          "description": "UUID вошедшей учётной записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+        -
+          "name": "role"
+          "in": "query"
+          "required": false
+          "description": "Фильтр по роли"
+          "schema":
+            "type": "string"
+            "enum":
+              - "USER"
+              - "OPERATOR"
+              - "ADMIN"
+      "responses":
+        "200":
+          "description": "Успешно"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data":
+                    "type": "array"
+                    "items":
+                      "type": "object"
+                      "properties":
+                        "id":
+                          "type": "string"
+                          "description": "Идентификатор"
+                          "format": "uuid"
+                        "email":
+                          "type": "string"
+                          "description": "Email"
+                        "fullName":
+                          "type": "string"
+                          "description": "ФИО"
+                        "role":
+                          "type": "string"
+                          "description": "Роль"
+                        "emailConfirmed":
+                          "type": "boolean"
+                          "description": "Email подтверждён"
+                        "isBlocked":
+                          "type": "boolean"
+                          "description": "Заблокирована"
+        "400":
+          "description": "VALIDATION_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "VALIDATION_ERROR":
+                  "value":
+                    "error":
+                      "code": "VALIDATION_ERROR"
+                      "message": "Переданные данные не прошли проверку"
+                      "details": []
+        "401":
+          "description": "UNAUTHORIZED"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "UNAUTHORIZED":
+                  "value":
+                    "error":
+                      "code": "UNAUTHORIZED"
+                      "message": "Требуется вход в систему"
+                      "details": []
+        "403":
+          "description": "ACCOUNT_BLOCKED, FORBIDDEN"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "ACCOUNT_BLOCKED":
+                  "value":
+                    "error":
+                      "code": "ACCOUNT_BLOCKED"
+                      "message": "Учётная запись заблокирована"
+                      "details": []
+                "FORBIDDEN":
+                  "value":
+                    "error":
+                      "code": "FORBIDDEN"
+                      "message": "Недостаточно прав"
+                      "details": []
+        "429":
+          "description": "TOO_MANY_REQUESTS"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "TOO_MANY_REQUESTS":
+                  "value":
+                    "error":
+                      "code": "TOO_MANY_REQUESTS"
+                      "message": "Слишком много запросов"
+                      "details": []
+        "500":
+          "description": "INTERNAL_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "INTERNAL_ERROR":
+                  "value":
+                    "error":
+                      "code": "INTERNAL_ERROR"
+                      "message": "Внутренняя ошибка сервера"
+                      "details": []
+    "post":
+      "summary": "Создание оператора"
+      "description": "Доступ: ADMIN"
+      "tags":
+        - "accounts"
+      "parameters":
+        -
+          "name": "X-User-Id"
+          "in": "header"
+          "required": true
+          "description": "UUID вошедшей учётной записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "type": "object"
+              "properties":
+                "email":
+                  "type": "string"
+                  "description": "Email, приводится к нижнему регистру"
+                  "format": "email"
+                  "maxLength": 320
+                "password":
+                  "type": "string"
+                  "description": "Пароль оператора"
+                  "minLength": 8
+                  "maxLength": 128
+                "fullName":
+                  "type": "string"
+                  "description": "ФИО"
+                  "minLength": 1
+                  "maxLength": 200
+              "required":
+                - "email"
+                - "password"
+                - "fullName"
+      "responses":
+        "201":
+          "description": "Успешно"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data":
+                    "type": "object"
+                    "properties":
+                      "id":
+                        "type": "string"
+                        "description": "Идентификатор"
+                        "format": "uuid"
+                      "email":
+                        "type": "string"
+                        "description": "Email"
+                      "fullName":
+                        "type": "string"
+                        "description": "ФИО"
+                      "role":
+                        "type": "string"
+                        "description": "Роль"
+                      "emailConfirmed":
+                        "type": "boolean"
+                        "description": "Email подтверждён"
+                      "isBlocked":
+                        "type": "boolean"
+                        "description": "Заблокирована"
+        "400":
+          "description": "VALIDATION_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "VALIDATION_ERROR":
+                  "value":
+                    "error":
+                      "code": "VALIDATION_ERROR"
+                      "message": "Переданные данные не прошли проверку"
+                      "details": []
+        "401":
+          "description": "UNAUTHORIZED"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "UNAUTHORIZED":
+                  "value":
+                    "error":
+                      "code": "UNAUTHORIZED"
+                      "message": "Требуется вход в систему"
+                      "details": []
+        "403":
+          "description": "ACCOUNT_BLOCKED, FORBIDDEN"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "ACCOUNT_BLOCKED":
+                  "value":
+                    "error":
+                      "code": "ACCOUNT_BLOCKED"
+                      "message": "Учётная запись заблокирована"
+                      "details": []
+                "FORBIDDEN":
+                  "value":
+                    "error":
+                      "code": "FORBIDDEN"
+                      "message": "Недостаточно прав"
+                      "details": []
+        "409":
+          "description": "EMAIL_ALREADY_EXISTS"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "EMAIL_ALREADY_EXISTS":
+                  "value":
+                    "error":
+                      "code": "EMAIL_ALREADY_EXISTS"
+                      "message": "Email уже зарегистрирован"
+                      "details": []
+        "429":
+          "description": "TOO_MANY_REQUESTS"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "TOO_MANY_REQUESTS":
+                  "value":
+                    "error":
+                      "code": "TOO_MANY_REQUESTS"
+                      "message": "Слишком много запросов"
+                      "details": []
+        "500":
+          "description": "INTERNAL_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "INTERNAL_ERROR":
+                  "value":
+                    "error":
+                      "code": "INTERNAL_ERROR"
+                      "message": "Внутренняя ошибка сервера"
+                      "details": []
+  "/accounts/{id}":
+    "get":
+      "summary": "Карточка учётной записи"
+      "description": "Доступ: OPERATOR, ADMIN"
+      "tags":
+        - "accounts"
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "description": "Идентификатор записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+        -
+          "name": "X-User-Id"
+          "in": "header"
+          "required": true
+          "description": "UUID вошедшей учётной записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "responses":
+        "200":
+          "description": "Успешно"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data":
+                    "type": "object"
+                    "properties":
+                      "id":
+                        "type": "string"
+                        "description": "Идентификатор"
+                        "format": "uuid"
+                      "email":
+                        "type": "string"
+                        "description": "Email"
+                      "fullName":
+                        "type": "string"
+                        "description": "ФИО"
+                      "role":
+                        "type": "string"
+                        "description": "Роль"
+                      "emailConfirmed":
+                        "type": "boolean"
+                        "description": "Email подтверждён"
+                      "isBlocked":
+                        "type": "boolean"
+                        "description": "Заблокирована"
+        "400":
+          "description": "VALIDATION_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "VALIDATION_ERROR":
+                  "value":
+                    "error":
+                      "code": "VALIDATION_ERROR"
+                      "message": "Переданные данные не прошли проверку"
+                      "details": []
+        "401":
+          "description": "UNAUTHORIZED"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "UNAUTHORIZED":
+                  "value":
+                    "error":
+                      "code": "UNAUTHORIZED"
+                      "message": "Требуется вход в систему"
+                      "details": []
+        "403":
+          "description": "FORBIDDEN, ACCOUNT_BLOCKED"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "FORBIDDEN":
+                  "value":
+                    "error":
+                      "code": "FORBIDDEN"
+                      "message": "Недостаточно прав"
+                      "details": []
+                "ACCOUNT_BLOCKED":
+                  "value":
+                    "error":
+                      "code": "ACCOUNT_BLOCKED"
+                      "message": "Учётная запись заблокирована"
+                      "details": []
+        "404":
+          "description": "NOT_FOUND"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "NOT_FOUND":
+                  "value":
+                    "error":
+                      "code": "NOT_FOUND"
+                      "message": "Запись не найдена"
+                      "details": []
+        "429":
+          "description": "TOO_MANY_REQUESTS"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "TOO_MANY_REQUESTS":
+                  "value":
+                    "error":
+                      "code": "TOO_MANY_REQUESTS"
+                      "message": "Слишком много запросов"
+                      "details": []
+        "500":
+          "description": "INTERNAL_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "INTERNAL_ERROR":
+                  "value":
+                    "error":
+                      "code": "INTERNAL_ERROR"
+                      "message": "Внутренняя ошибка сервера"
+                      "details": []
+    "patch":
+      "summary": "Редактирование учётной записи"
+      "description": "Доступ: OPERATOR, ADMIN"
+      "tags":
+        - "accounts"
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "description": "Идентификатор записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+        -
+          "name": "X-User-Id"
+          "in": "header"
+          "required": true
+          "description": "UUID вошедшей учётной записи"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "type": "object"
+              "properties":
+                "fullName":
+                  "type": "string"
+                  "description": "ФИО"
+                  "minLength": 1
+                  "maxLength": 200
+                "isBlocked":
+                  "type": "boolean"
+                  "description": "Блокировка"
+      "responses":
+        "200":
+          "description": "Успешно"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data":
+                    "type": "object"
+                    "properties":
+                      "id":
+                        "type": "string"
+                        "description": "Идентификатор"
+                        "format": "uuid"
+                      "email":
+                        "type": "string"
+                        "description": "Email"
+                      "fullName":
+                        "type": "string"
+                        "description": "ФИО"
+                      "role":
+                        "type": "string"
+                        "description": "Роль"
+                      "emailConfirmed":
+                        "type": "boolean"
+                        "description": "Email подтверждён"
+                      "isBlocked":
+                        "type": "boolean"
+                        "description": "Заблокирована"
+        "400":
+          "description": "VALIDATION_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "VALIDATION_ERROR":
+                  "value":
+                    "error":
+                      "code": "VALIDATION_ERROR"
+                      "message": "Переданные данные не прошли проверку"
+                      "details": []
+        "401":
+          "description": "UNAUTHORIZED"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "UNAUTHORIZED":
+                  "value":
+                    "error":
+                      "code": "UNAUTHORIZED"
+                      "message": "Требуется вход в систему"
+                      "details": []
+        "403":
+          "description": "ACCOUNT_BLOCKED, FORBIDDEN"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "ACCOUNT_BLOCKED":
+                  "value":
+                    "error":
+                      "code": "ACCOUNT_BLOCKED"
+                      "message": "Учётная запись заблокирована"
+                      "details": []
+                "FORBIDDEN":
+                  "value":
+                    "error":
+                      "code": "FORBIDDEN"
+                      "message": "Недостаточно прав"
+                      "details": []
+        "404":
+          "description": "NOT_FOUND"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "NOT_FOUND":
+                  "value":
+                    "error":
+                      "code": "NOT_FOUND"
+                      "message": "Запись не найдена"
+                      "details": []
+        "429":
+          "description": "TOO_MANY_REQUESTS"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "TOO_MANY_REQUESTS":
+                  "value":
+                    "error":
+                      "code": "TOO_MANY_REQUESTS"
+                      "message": "Слишком много запросов"
+                      "details": []
+        "500":
+          "description": "INTERNAL_ERROR"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "examples":
+                "INTERNAL_ERROR":
+                  "value":
+                    "error":
+                      "code": "INTERNAL_ERROR"
+                      "message": "Внутренняя ошибка сервера"
+                      "details": []
+"components":
+  "schemas":
+    "Error":
+      "type": "object"
+      "properties":
+        "error":
+          "type": "object"
+          "properties":
+            "code":
+              "type": "string"
+              "description": "Код ошибки"
+            "message":
+              "type": "string"
+              "description": "Описание"
+            "details":
+              "type": "array"
+              "description": "Ошибки по полям"
+              "items":
+                "type": "object"
+                "properties":
+                  "field":
+                    "type": "string"
+                  "message":
+                    "type": "string"

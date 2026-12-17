@@ -1,0 +1,13 @@
+{
+  "name": "sportrent",
+  "version": "1.0.0",
+  "description": "Прокат спортивного инвентаря, лабораторная работа №4",
+  "main": "src/app.js",
+  "scripts": { "start": "node src/app.js", "docs": "node scripts/gen-openapi.js" },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.21.2",
+    "pg": "^8.13.1",
+    "swagger-ui-express": "^5.0.1"
+  }
+}
